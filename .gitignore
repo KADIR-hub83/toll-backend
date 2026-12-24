@@ -1,0 +1,51 @@
+# Dependencies
+node_modules/
+
+# Environment variables / Secrets
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+build/
+out/
+
+# Coverage
+coverage/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# TypeScript
+*.tsbuildinfo
+
+# Runtime files
+pids/
+*.pid
+*.seed
+
+# Temporary files
+tmp/
+temp/
+
+# Uploads and generated files
+uploads/
+*.tmp
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Testing
+.nyc_output/
+

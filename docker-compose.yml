@@ -1,0 +1,7 @@
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_USER: toll, POSTGRES_PASSWORD: toll, POSTGRES_DB: toll }
+    ports: ["5432:5432"]
+    volumes: ["tolldata:/var/lib/postgresql/data"]
+volumes: { tolldata: {} }

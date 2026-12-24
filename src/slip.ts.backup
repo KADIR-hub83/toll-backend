@@ -1,0 +1,27 @@
+import express, { Router } from 'express';
+import { TollRate, SlipConfig, Booth } from './models';
+
+export function slipRoutes(mid: (req: any) => string) {
+  const r = Router({ mergeParams: true });
+  const run = (fn: any) => (q: any, s: any, n: any) => fn(q, s).catch(n);
+  r.get('/setup', run(async (q: any, s: any) => {
+    const m = { merchant_id: mid(q) };
+    const [types, slips, booths] = await Promise.all([TollRate.find(m).sort({ amount: 1 }).lean(), SlipConfig.find(m).lean(), Booth.find(m).lean()]);
+    s.json({ types, slips, booths });
+  }));
+  r.put('/types', express.json({ limit: '1mb' }), run(async (q: any, s: any) => {
+    const { category, amount, scanner_image } = q.body;
+    const img = scanner_image == null || /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(scanner_image);
+    if (!String(category || '').trim() || !(Number(amount) >= 0) || !img) return s.status(422).json({ error: 'Enter type, amount and a PNG/JPG scanner image' });
+    await TollRate.findOneAndUpdate({ merchant_id: mid(q), category: String(category).trim() }, { $set: { amount: Number(amount), ...(scanner_image !== undefined && { scanner_image }) } }, { upsert: true });
+    s.json({ ok: true });
+  }));
+  r.delete('/types/:category', run(async (q: any, s: any) => { await TollRate.deleteOne({ merchant_id: mid(q), category: q.params.category }); s.json({ ok: true }); }));
+  r.put('/slip', run(async (q: any, s: any) => {
+    const { booth_id, contractor, plaza, section } = q.body;
+    if (!(await Booth.exists({ _id: String(booth_id), merchant_id: mid(q) }))) return s.status(404).json({ error: 'Booth not found' });
+    await SlipConfig.findOneAndUpdate({ merchant_id: mid(q), booth_id: String(booth_id) }, { $set: { contractor, plaza, section } }, { upsert: true });
+    s.json({ ok: true });
+  }));
+  return r;
+}
