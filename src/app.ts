@@ -150,10 +150,13 @@ export function buildApp() {
     const user = { ...u, id: String(u._id), business_name: businessName }; delete user._id;
     const token = jwt.sign({ sub: user.id, tv: u.token_version }, SECRET, { expiresIn: b.app === 'desktop' ? '12h' : '8h' });
     if (b.app !== 'desktop') {
-      res.cookie(b.app === 'admin' ? 'tp_admin' : 'tp_merchant', token, {
-        httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production',
-        domain: process.env.COOKIE_DOMAIN || undefined, maxAge: 8 * 3600 * 1000,
-      });
+res.cookie(b.app === 'admin' ? 'tp_admin' : 'tp_merchant', token, {
+  httpOnly: true,
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  secure: process.env.NODE_ENV === 'production',
+  path: '/',
+  maxAge: 8 * 3600 * 1000,
+});
       return res.json({ user: pub(user) });
     }
     res.json({ user: pub(user), token });
