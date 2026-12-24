@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { Transaction } from './models';
+import { Transaction } from './models.js';
 
 export function enterpriseReportsRouter() {
   const router = Router();

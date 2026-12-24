@@ -1,5 +1,5 @@
 import express, { Router } from 'express';
-import { TollRate, SlipConfig, Booth } from './models';
+import { TollRate, SlipConfig, Booth } from './models.js';
 
 export function slipRoutes(mid: (req: any) => string) {
   const r = Router({ mergeParams: true });

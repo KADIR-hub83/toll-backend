@@ -1,5 +1,5 @@
-import { slipRoutes } from './slip';
-import { SlipConfig } from './models';
+import { slipRoutes } from './slip.js';
+import { SlipConfig } from './models.js';
 import 'dotenv/config';
 import express, { Request, Response, NextFunction, Router } from 'express';
 import cors from 'cors';
