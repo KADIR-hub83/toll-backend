@@ -13,7 +13,7 @@ import {
   Merchant, Booth, User, LoginHistory, Plan, Subscription,
   SubscriptionHistory, TollRate, ScannerConfig, Transaction, AuditLog,
 } from './models.js';
-import { nextTransactionNumber } from './db.js';
+import { connectDB, nextTransactionNumber } from './db.js';
 import { createMerchantWithDefaults, ROLE_PRESETS, subscriptionStatus } from './logic.js';
 import { enterpriseRouter } from './enterprise.routes.js';
 import { enterpriseEmployeeAccessRouter, ACCESS } from './enterprise.employee-access.routes.js';
@@ -88,6 +88,11 @@ const audit = (actor: string | null, merchantId: string | null, action: string, 
 
 export function buildApp() {
   const app = express();
+
+  // Ensure MongoDB is connected before handling API requests.
+  app.use((_req, _res, next) => {
+    connectDB().then(() => next()).catch(next);
+  });
   app.set('trust proxy', 1);
   const corsOptions: cors.CorsOptions = {
     origin: true, credentials: true,
@@ -1161,3 +1166,7 @@ if (!receiver) {
   });
   return app;
 }
+
+// Vercel Express entry point
+const app = buildApp();
+export default app;
